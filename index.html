@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HoloDesk AR — VR Box Edition</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Three.js r158 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <!-- ── VIDEO FEED (rear camera, AR background) ── -->
+  <video id="cam-feed" autoplay playsinline muted></video>
+
+  <!-- ── THREE.JS CANVAS ── -->
+  <canvas id="three-canvas"></canvas>
+
+  <!-- ── HAND TRACKING OVERLAY ── -->
+  <canvas id="hand-canvas"></canvas>
+
+  <!-- ── HUD OVERLAY ── -->
+  <div id="hud">
+    <!-- Status bar -->
+    <div id="status-bar">
+      <span id="fps-counter">60 FPS</span>
+      <span id="app-title">HoloDesk AR</span>
+      <span id="hand-status">✋ Scanning…</span>
+    </div>
+
+    <!-- Boot splash -->
+    <div id="boot-splash">
+      <div class="boot-logo">
+        <div class="boot-hex"></div>
+        <h1>HoloDesk<span>AR</span></h1>
+        <p>VR Box Edition · iOS Optimised</p>
+      </div>
+      <div class="boot-progress">
+        <div class="boot-bar" id="boot-bar"></div>
+      </div>
+      <p class="boot-hint" id="boot-hint">Initialising camera…</p>
+    </div>
+
+    <!-- Permission screen -->
+    <div id="permission-screen" class="hidden">
+      <div class="perm-card">
+        <div class="perm-icon">📷</div>
+        <h2>Camera Access Required</h2>
+        <p>HoloDesk AR needs your <strong>rear camera</strong> for hand tracking and AR background.</p>
+        <button id="btn-grant" class="btn-primary">Grant Camera Access</button>
+      </div>
+    </div>
+
+    <!-- Main dashboard -->
+    <div id="dashboard" class="hidden">
+      <div class="dash-grid">
+        <!-- App icons -->
+        <div class="app-icon" data-app="sphere-game" id="icon-sphere">
+          <div class="icon-bg">🎯</div>
+          <span>Sphere Hit</span>
+        </div>
+        <div class="app-icon" data-app="gesture-game" id="icon-gesture">
+          <div class="icon-bg">👋</div>
+          <span>React!</span>
+        </div>
+        <div class="app-icon" data-app="notepad" id="icon-notepad">
+          <div class="icon-bg">📝</div>
+          <span>NoteDesk</span>
+        </div>
+        <div class="app-icon" data-app="keyboard" id="icon-keyboard">
+          <div class="icon-bg">⌨️</div>
+          <span>Keyboard</span>
+        </div>
+      </div>
+      <div class="dash-hint">Pinch to select · Hold palm open to dismiss</div>
+    </div>
+
+    <!-- Notepad overlay -->
+    <div id="notepad-overlay" class="app-overlay hidden">
+      <div class="overlay-header">
+        <span>📝 NoteDesk</span>
+        <button class="btn-close" data-close="notepad-overlay">✕</button>
+      </div>
+      <textarea id="notepad-text" placeholder="Start typing or use Voice Input…"></textarea>
+      <div class="overlay-footer">
+        <button id="btn-voice" class="btn-accent">🎙 Voice Input</button>
+        <button id="btn-clear-note" class="btn-ghost">Clear</button>
+        <span id="voice-status"></span>
+      </div>
+    </div>
+
+    <!-- Sphere game HUD -->
+    <div id="sphere-hud" class="hidden">
+      <div class="game-hud-bar">
+        <span>🎯 Sphere Hit</span>
+        <span id="sphere-score">Score: 0</span>
+        <span id="sphere-timer">⏱ 30s</span>
+        <button class="btn-close" data-close="sphere-game">✕</button>
+      </div>
+    </div>
+
+    <!-- Gesture game HUD -->
+    <div id="gesture-hud" class="hidden">
+      <div class="game-hud-bar">
+        <span>👋 React!</span>
+        <span id="gesture-score">Score: 0</span>
+        <button class="btn-close" data-close="gesture-game">✕</button>
+      </div>
+      <div id="gesture-prompt" class="gesture-prompt hidden"></div>
+    </div>
+
+    <!-- Bottom controls -->
+    <div id="bottom-controls">
+      <button id="btn-vr" class="ctrl-btn" title="Toggle VR / SBS Mode">
+        <span class="ctrl-icon">VR</span>
+      </button>
+      <button id="btn-home" class="ctrl-btn active" title="Home Dashboard">
+        <span class="ctrl-icon">⌂</span>
+      </button>
+      <button id="btn-kbd" class="ctrl-btn" title="Toggle Keyboard">
+        <span class="ctrl-icon">⌨</span>
+      </button>
+    </div>
+
+    <!-- VR mode indicator -->
+    <div id="vr-indicator" class="hidden">
+      <div class="vr-label left">L</div>
+      <div class="vr-divider"></div>
+      <div class="vr-label right">R</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
